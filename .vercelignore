@@ -1,0 +1,12 @@
+node_modules/
+dist/
+output/
+.playwright-cli/
+.playwright/
+.env*
+*.log
+*.png
+*.jpg
+*.webp
+notes*
+*notes.*
