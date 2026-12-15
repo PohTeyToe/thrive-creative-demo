@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
+import { PDFDocument, PDFString, StandardFonts, rgb } from 'pdf-lib'
 import { duration, timeBasis } from './rules.js'
 
 const navy = rgb(0.045, 0.14, 0.29)
@@ -15,6 +15,7 @@ export async function makePDF(
   entries,
 ) {
   const doc = await PDFDocument.create()
+  doc.setAuthor('Abdallah Safi')
   doc.setTitle(task.title + ' | Pilot brief')
   const page = doc.addPage(size)
   const regular = await doc.embedFont(StandardFonts.Helvetica)
@@ -115,5 +116,16 @@ export async function makePDF(
   rect(44, 738, 524, 1, pale)
   text('Discovery draft   /   Timing and data access need confirmation.', 44, 760, 10, regular, muted)
   text(label.toUpperCase(), 459, 760, 9, mono, muted, 109)
+  const site = 'thrive-creative-demo.vercel.app'
+  const credit = 'Prepared by Abdallah Safi   /   ' + site
+  text(credit, 44, 777, 10, regular, blue)
+  const link = doc.context.obj({
+    Type: 'Annot',
+    Subtype: 'Link',
+    Rect: [44, 12, 44 + regular.widthOfTextAtSize(credit, 10), 24],
+    Border: [0, 0, 0],
+    A: { S: 'URI', URI: PDFString.of('https://' + site) },
+  })
+  page.node.addAnnot(doc.context.register(link))
   return doc.save()
 }

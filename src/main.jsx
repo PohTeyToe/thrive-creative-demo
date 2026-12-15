@@ -60,13 +60,13 @@ function Finding({ model, changePeriod, openExample }) {
     <>
       <div className="finding">
         <h1 tabIndex={-1}>
-          Thrive’s estimate <br />
-          fits <span>an hour a day.</span>
+          {model.hours} hours a week. <br />
+          <span>What to automate?</span>
         </h1>
-        <blockquote cite={guide.article}>
-          “one hour per person <mark>per week</mark> lost to bad tooling adds up to{' '}
-          <mark>nearly two full-time positions</mark>”
-        </blockquote>
+        <p className="comparison">
+          If {guide.people} staff each lose an hour a week to admin, that’s <strong>{example(false).roles} of a full-time role</strong>.{' '}
+          An hour each workday adds up to <strong>{example(true).roles} full-time roles</strong>.
+        </p>
         <Source href={guide.article + '#:~:text=For%20a%20Canadian%20nonprofit%20with'}>
           Thrive’s nonprofit guide
         </Source>
@@ -74,10 +74,10 @@ function Finding({ model, changePeriod, openExample }) {
       <div className="choose">
         <div className="period" aria-label="Time lost per person" role="group">
           <button aria-pressed={!model.daily} onClick={() => changePeriod(false)}>
-            Weekly <small>Guide</small>
+            1 hour per week
           </button>
           <button aria-pressed={model.daily} onClick={() => changePeriod(true)}>
-            Daily <small>What if</small>
+            1 hour per day
           </button>
         </div>
         <details className="assumption">
@@ -85,6 +85,10 @@ function Finding({ model, changePeriod, openExample }) {
             Assuming {week.hours}h over {week.days} days <span>See math</span>{' '}
             <Icon name="caret" size={13} />
           </summary>
+          <blockquote cite={guide.article}>
+            “one hour per person per week lost to bad tooling adds up to nearly two full-time positions”
+          </blockquote>
+          <p>The guide’s estimate fits an hour per workday for each person.</p>
           <p>
             The guide’s intake example equates {guide.intakeHours.toLocaleString('en-CA')} hours with
             two-thirds of a full-time year. Assuming {week.weeks} weeks a year and {week.days} equal
@@ -101,9 +105,9 @@ function Finding({ model, changePeriod, openExample }) {
           </Source>
         </details>
         <div className="actions">
-          <Copy key={model.daily} text={model.line} label="Copy summary" preview />
+          <Copy key={model.daily} text={model.line} label="Copy estimate" preview />
           <button className="key primary" onClick={openExample}>
-            Scope a pilot <Icon name="arrow" />
+            Compare tasks <Icon name="arrow" />
           </button>
         </div>
       </div>

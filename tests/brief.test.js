@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { PDFDocument } from 'pdf-lib'
+import { PDFDocument, PDFName } from 'pdf-lib'
 import { makePDF } from '../src/brief.js'
 import { newTeam, rank, propose } from '../src/rules.js'
 
@@ -33,6 +33,10 @@ test('every workflow produces a single letter page, including large estimates', 
     assert.equal(pdf.getPageCount(), 1)
     assert.deepEqual(pdf.getPage(0).getSize(), { width: 612, height: 792 })
     assert.equal(pdf.getTitle(), plan.task.title + ' | Pilot brief')
+    assert.equal(pdf.getAuthor(), 'Abdallah Safi')
+    const link = pdf.context.lookup(pdf.getPage(0).node.Annots().get(0))
+    const action = link.get(PDFName.of('A'))
+    assert.equal(action.get(PDFName.of('URI')).decodeText(), 'https://thrive-creative-demo.vercel.app')
     row.ready = false
   }
 })

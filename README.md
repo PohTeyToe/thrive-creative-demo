@@ -5,7 +5,7 @@
 Timecard starts from the staff-time example in Thrive Creative's guide for Canadian nonprofits ([the guide](https://www.thrivecreative.ltd/articles/canadian-nonprofits-cut-software-costs/#:~:text=For%20a%20Canadian%20nonprofit%20with)): fifteen staff, each losing one hour a week to bad tooling. It turns that example into a first discovery step for a nonprofit team.
 
 1. **Guide.** A receipt printer prints the example. A Weekly/Daily switch shows it both ways: one hour a week each is 15 hours a week, about 0.4 of a full-time role; one hour a day each is 75 hours a week, about 2 roles. "See math" shows the assumption behind both: 37.5 hours a week over five days.
-2. **Your team.** Enter staff and minutes per person for each task, per week or per day, and tick the tasks that have approved test records. Timecard picks the task with the most weekly time among those, and asks you to break a tie.
+2. **Compare tasks** opens the sample nonprofit. Choose **Your team** for your own numbers. Enter staff and minutes per person for each task, per week or per day, and tick the tasks that have approved test records. Timecard picks the task with the most weekly time among those, and asks you to break a tie.
 3. **Pilot brief.** A time target for that one task (25% to start, adjustable), the rule for going on (time both methods on the same five approved records, including review), a one-page client PDF and an engineering ticket that state the same target.
 4. **Sample referral pilot.** From the sample brief, "Try 5 sample referrals" fills draft intake forms from five fictional referrals. Rows with a missing client code or a duplicate referral ID are held for review. Only drafts a reviewer confirms go into the exported CSV.
 

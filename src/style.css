@@ -239,21 +239,15 @@ h1 {
 h1 span {
   color: var(--blue);
 }
-.finding blockquote {
-  font-size: clamp(17px, 1.38vw, 21px);
-  font-weight: 460;
-  color: #2c405d;
-  letter-spacing: -0.02em;
-  line-height: 1.55;
-  margin: 26px 0 9px;
-  max-width: 39ch;
+.comparison {
+  max-width: 42ch;
+  margin: 16px 0 0;
+  font-size: clamp(16px, 1.35vw, 20px);
+  line-height: 1.4;
+  text-wrap: balance;
 }
-.finding mark {
-  font-weight: 665;
-  color: var(--text);
-  background: linear-gradient(178deg, transparent 48%, #ffdd7ca8 49% 90%, transparent 92%);
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+.comparison strong {
+  color: var(--blue);
 }
 .finding .source {
   color: #2258bb;
@@ -379,6 +373,10 @@ button:disabled {
   font-weight: 620;
   margin-left: 6px;
 }
+.assumption blockquote {
+  margin: 12px 0;
+  font-style: italic;
+}
 .assumption p {
   margin: 4px 0;
 }
@@ -446,14 +444,6 @@ button:disabled {
   letter-spacing: -0.03em;
   position: relative;
 }
-.period button small {
-  font-size: 12px;
-  letter-spacing: -0.01em;
-  color: var(--muted);
-  font-weight: 580;
-  padding-left: 10px;
-  border-left: 1px solid #a9b7c5;
-}
 .period button[aria-pressed='true'],
 .ties button[aria-pressed='true'] {
   background: #fffefa;
@@ -461,10 +451,6 @@ button:disabled {
   box-shadow:
     0 2px 4px #19283f33,
     0 0 1px #19283f66;
-}
-.period button[aria-pressed='true'] small {
-  color: var(--blue);
-  font-weight: 700;
 }
 .period button:hover {
   color: var(--blue);
@@ -801,11 +787,9 @@ textarea {
   .assumption summary {
     margin-inline: auto;
   }
-  .finding blockquote {
-    font-size: 16px;
-    margin: 16px auto 4px;
-    line-height: 1.42;
-    text-wrap: balance;
+  .comparison {
+    margin: 10px auto 0;
+    font-size: 15px;
   }
   .finding h1 {
     font-size: clamp(36px, 7vw, 51px);
@@ -885,10 +869,6 @@ textarea {
   main {
     padding-top: 10px;
   }
-  .finding blockquote {
-    font-size: 15px;
-    margin-top: 12px;
-  }
   .finding h1 {
     font-size: 9.05vw;
     line-height: 1.08;
@@ -906,10 +886,6 @@ textarea {
     font-size: 14px;
     gap: 8px;
     min-height: 42px;
-  }
-  .period button small {
-    font-size: 11px;
-    padding-left: 8px;
   }
   .aside {
     font-size: 13px;
@@ -1032,9 +1008,6 @@ textarea {
   .period button {
     gap: 5px;
     font-size: 13px;
-  }
-  .period button small {
-    padding-left: 5px;
   }
   .time-row {
     grid-template-columns: 1.07fr 0.71fr 0.81fr 1.04fr 36px;

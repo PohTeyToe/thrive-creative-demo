@@ -75,7 +75,7 @@ function ExampleSlip({ model }) {
         {!model.daily && ' staff'} × {model.each}h
       </Title>
       <div className="hours">{model.hours} hours</div>
-      <div className="per-week">Per week</div>
+      <div className="per-week">Each mark = {week.hours / week.days}h</div>
       <div className="punches" aria-hidden="true">
         {Array.from({ length: exampleSlots }, (_, i) => (
           <i className={i < count ? 'filled' : ''} key={i} style={{ '--n': i }} />

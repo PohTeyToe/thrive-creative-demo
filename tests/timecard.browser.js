@@ -15,15 +15,24 @@ async (page) => {
   ]) {
     await page.setViewportSize({ width, height })
     await page.reload()
-    const quote = await page.locator('blockquote').innerText()
+    const comparison = await page.locator('.comparison').innerText()
+    assert(
+      comparison.includes('0.4 of a full-time role') && comparison.includes('2 full-time roles'),
+      'Weekly and daily totals must be clear before interaction',
+    )
+    const quote = await page.locator('blockquote').textContent()
     assert(
       quote.includes('one hour per person per week') && quote.includes('nearly two full-time positions'),
       'Missing guide excerpt',
     )
     assert((await slip.locator('.stamp').textContent()) === '0.4 roles', 'Wrong weekly estimate')
-    await click('Daily What if')
+    assert((await slip.locator('.punches .filled').count()) === 2, 'Weekly days')
+    assert((await slip.locator('.per-week').textContent()) === 'Each mark = 7.5h', 'Unclear scale')
+    await click('1 hour per day')
+    assert((await slip.locator('.punches .filled').count()) === 10, 'Daily days')
+    assert((await page.locator('h1').innerText()).includes('75 hours a week'), 'Daily total')
     assert((await slip.locator('.stamp').textContent()) === '2 roles', 'Wrong daily estimate')
-    await click('Weekly Guide')
+    await click('1 hour per week')
     await page.locator('.assumption summary').click()
     assert(
       (await page.locator('.assumption').innerText()).includes(
@@ -31,7 +40,7 @@ async (page) => {
       ),
       'Missing workweek assumptions',
     )
-    await click('Scope a pilot')
+    await click('Compare tasks')
     assert((await title.textContent()) === 'Sample week', 'Unmarked sample week')
     const table = await page.locator('.task-label').allTextContents()
     const printed = await slip.locator('.job span').allTextContents()
