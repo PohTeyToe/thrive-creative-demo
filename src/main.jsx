@@ -15,7 +15,9 @@ import {
 import Icon from './Icons'
 import Printer from './Printer'
 import Referrals, { sampleBatch } from './Referrals'
+import Timing, { Trials, newTrial } from './Timing'
 import './style.css'
+import './lab.css'
 
 function Source({ href, children }) {
   return (
@@ -55,7 +57,7 @@ function Copy({ text, label, preview = false }) {
   )
 }
 
-function Finding({ model, changePeriod, openExample }) {
+function Finding({ model, changePeriod, openExample, open, goal, duplicate }) {
   return (
     <>
       <div className="finding">
@@ -103,13 +105,14 @@ function Finding({ model, changePeriod, openExample }) {
           <Source href={guide.article + '#:~:text=Staff%20hours%20are%20the%20bigger%20number'}>
             Intake example
           </Source>
+          <Copy key={model.daily} text={model.line} label="Copy estimate" preview />
         </details>
         <div className="actions">
-          <Copy key={model.daily} text={model.line} label="Copy estimate" preview />
           <button className="key primary" onClick={openExample}>
             Compare tasks <Icon name="arrow" />
           </button>
         </div>
+        <Trials {...{open,goal,duplicate}} />
       </div>
     </>
   )
@@ -287,6 +290,7 @@ function Pilot({ ranking, plan, team, patch, go }) {
         </div>
         <h1 tabIndex={-1}>{plan.task.title}.</h1>
         <p className="lead">{plan.task.flow}</p>
+        <button className="try-referrals" onClick={() => go(4)}>Test the {plan.percent}% goal <Icon name="arrow" size={17} /></button>
         {plan.task.referrals && (
           <button className="try-referrals" onClick={() => go(3)}>
             Try {guide.cases} sample referrals <Icon name="arrow" size={17} />
@@ -353,6 +357,7 @@ function Pilot({ ranking, plan, team, patch, go }) {
 function App() {
   const [step, setStep] = useState(0)
   const [batch, setBatch] = useState(sampleBatch)
+  const [trials, setTrials] = useState({})
   const [paused, setPaused] = useState(false)
   const [daily, setDaily] = useState(false)
   const [sample, setSample] = useState(true)
@@ -371,9 +376,17 @@ function App() {
     setDaily(value)
     setDemo((t) => ({ ...t, rows: t.rows.map((r) => ({ ...r, period: value ? 'day' : 'week' })) }))
   }
-  function go(next) {
+  const caseKey = plan && JSON.stringify([sample, plan.task.name, plan.seconds])
+  const sampleRows = sampleBatch().rows
+  const duplicate = sampleRows.findIndex(row => row.issues.includes('Duplicate referral ID'))
+  function open(next) {
+    setSample(true)
+    setDemo(t => ({ ...t, rows: newTeam(true, daily).rows, tie: null }))
+    go(next, duplicate)
+  }
+  function go(next, index = 0) {
     if (next === 0) setSample(true)
-    if (next === 3) setBatch(sampleBatch())
+    if (next === 3) setBatch({...sampleBatch(), index})
     setStep(next)
     window.scrollTo(0, 0)
     requestAnimationFrame(() => main.current.querySelector('h1')?.focus({ preventScroll: true }))
@@ -424,16 +437,18 @@ function App() {
       </header>
       <main ref={main}>
         <div className="content" key={step}>
-          {step === 0 && <Finding {...{ model, changePeriod }} openExample={() => discovery(true)} />}
+          {step === 0 && <Finding {...{ model, changePeriod, open }} goal={demo.target} duplicate={sampleRows[duplicate].id} openExample={() => discovery(true)} />}
           {step === 1 && (
             <Discovery {...{ sample, team, patch, ranking, go }} switchMode={() => discovery(!sample)} />
           )}
           {step === 2 && plan && <Pilot {...{ team, patch, plan, ranking, go }} />}
+          {step === 4 && plan && <Timing plan={plan} trial={trials[caseKey] || newTrial()}
+            setTrial={value=>setTrials(current=>({...current,[caseKey]:value}))} back={()=>go(2)} />}
           {step === 3 && (
             <Referrals batch={batch} setBatch={setBatch} task={plan.task} back={() => go(2)} />
           )}
         </div>
-        <Printer {...{ step, model, ranking, plan, paused, setPaused, batch }} />
+        {step !== 4 && <Printer {...{ step, model, ranking, plan, paused, setPaused, batch }} />}
       </main>
       <footer>
         <Source href="https://abdallah-safi.vercel.app">Abdallah Safi</Source>

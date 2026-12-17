@@ -9,6 +9,9 @@ Timecard starts from the staff-time example in Thrive Creative's guide for Canad
 3. **Pilot brief.** A time target for that one task (25% to start, adjustable), the rule for going on (time both methods on the same five approved records, including review), a one-page client PDF and an engineering ticket that state the same target.
 4. **Sample referral pilot.** From the sample brief, "Try 5 sample referrals" fills draft intake forms from five fictional referrals. Rows with a missing client code or a duplicate referral ID are held for review. Only drafts a reviewer confirms go into the exported CSV.
 
+5. **Inspect duplicate** jumps straight to the repeated ID. Both occurrences stay on hold even if their other fields agree. Try a file with the same ID and different service codes.
+6. **Test the goal** opens an independent timing exercise for five paired records. It does not time the uploaded file. Edit the seconds or add a second review to every case. In the example, 600 seconds manually becomes 200 seconds drafting and 150 reviewing. With a 25% target that leaves 100 seconds for extra review across five cases. Try 20 and then 21 extra seconds each. Both quality checks must also be marked passed. Save result downloads the inputs, checks and decision as text.
+
 ## What is sample data
 
 The guide quote and its link are Thrive's. Everything else on the page is a sample: the three task names, the 8/4/3 split of the fifteen staff, the referral rows and service codes, and every pilot. The 25% is a target to test, not a result, and no payroll savings are assumed. Both receipts, the PDF and the ticket say when they show the sample.
@@ -25,6 +28,8 @@ npm run dev
 ```
 
 `npm test` covers weekly time, the pilot pick, referral imports, confirmation, exports and the client PDF. `npm run build` runs the tests, then builds a static site into `dist`; `npm run preview` serves it.
+
+With Playwright available, run `node tests/pilots.cjs` against the local preview on port 4173. Set `TEST_URL` for another origin and optionally `SCREENSHOTS` to an existing folder outside the repo. The test uses both desktop and mobile dimensions.
 
 ## The calculation
 

@@ -17,6 +17,7 @@ export default function Referrals({ batch, setBatch, back, task }) {
   const [busy, setBusy] = useState(false)
   const { rows, sample, index, error } = batch
   const row = rows[index]
+  const pairs = row?.id ? rows.map((r,i)=>r.id===row.id?i:-1).filter(i=>i>=0) : []
   const data = exportDrafts(rows, sample)
   const count = rows.filter((r) => r.confirmed).length
   async function loadFile(e) {
@@ -87,6 +88,13 @@ export default function Referrals({ batch, setBatch, back, task }) {
                 </button>
               ))}
             </div>
+            {pairs.length>1 && <div className="matches">
+              <b>{row.id} appears on {pairs.length} referrals</b>
+              <span>Compare the original rows. All copies stay out of the export.</span>
+              {pairs.map(i=><button key={i} aria-pressed={index===i} onClick={()=>setBatch({...batch,index:i})}>
+                <span>#{i+1}</span> <mark>{rows[i].id}</mark> {rows[i].client||'—'} · {rows[i].code||'—'}
+              </button>)}
+            </div>}
             <div className="draft-fields">
               <div>
                 <span>Referral ID</span>
