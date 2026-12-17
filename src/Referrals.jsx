@@ -12,7 +12,7 @@ export function sampleBatch() {
   return { rows: readReferrals(sampleCSV), sample: true, index: 0 }
 }
 
-export default function Referrals({ batch, setBatch, back, task }) {
+export default function Referrals({ review, batch, setBatch, back, task }) {
   const input = useRef(null)
   const [busy, setBusy] = useState(false)
   const { rows, sample, index, error } = batch
@@ -61,9 +61,12 @@ export default function Referrals({ batch, setBatch, back, task }) {
             Load CSV
           </button>
           {!sample && (
-            <button disabled={busy} onClick={() => setBatch(sampleBatch())}>
+            <button disabled={busy} onClick={() => setBatch(review.example || sampleBatch())}>
               Use sample
             </button>
+          )}
+          {sample && review.file?.rows.length > 0 && (
+            <button disabled={busy} onClick={() => setBatch(review.file)}>Resume CSV</button>
           )}
         </div>
         {error ? (

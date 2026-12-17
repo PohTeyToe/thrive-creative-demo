@@ -63,7 +63,7 @@ function Finding({ model, changePeriod, openExample, open, goal, duplicate }) {
       <div className="finding">
         <h1 tabIndex={-1}>
           {model.hours} hours a week. <br />
-          <span>What to automate?</span>
+          <span>{model.workdays} days of work.</span>
         </h1>
         <p className="comparison">
           If {guide.people} staff each lose an hour a week to admin, that’s <strong>{example(false).roles} of a full-time role</strong>.{' '}
@@ -172,7 +172,13 @@ function InputRow({ entry, values, edit, sample }) {
 function Discovery({ sample, team, patch, ranking, switchMode, go }) {
   const { pick, leaders, hint, rows } = ranking
   function edit(index, fields) {
-    patch({ tie: null, rows: team.rows.map((r, i) => (i === index ? { ...r, ...fields } : r)) })
+    const rows = team.rows.map((row, i) => {
+      if (i !== index) return row
+      const next = { ...row, ...fields }
+      if (!next.people.trim() && !next.minutes.trim() && !('ready' in fields)) next.ready = false
+      return next
+    })
+    patch({ tie: null, rows })
   }
   return (
     <>
@@ -260,7 +266,7 @@ function Discovery({ sample, team, patch, ranking, switchMode, go }) {
   )
 }
 
-function Pilot({ ranking, plan, team, patch, go }) {
+function Pilot({ ranking, plan, team, patch, go, resume }) {
   const [message, setMessage] = useState('')
   async function download() {
     setMessage('Preparing…')
@@ -293,7 +299,7 @@ function Pilot({ ranking, plan, team, patch, go }) {
         <button className="try-referrals" onClick={() => go(4)}>Test the {plan.percent}% goal <Icon name="arrow" size={17} /></button>
         {plan.task.referrals && (
           <button className="try-referrals" onClick={() => go(3)}>
-            Try {guide.cases} sample referrals <Icon name="arrow" size={17} />
+            {resume ? 'Resume intake review' : `Try ${guide.cases} sample referrals`} <Icon name="arrow" size={17} />
           </button>
         )}
       </div>
@@ -356,7 +362,8 @@ function Pilot({ ranking, plan, team, patch, go }) {
 
 function App() {
   const [step, setStep] = useState(0)
-  const [batch, setBatch] = useState(sampleBatch)
+  const [desk, setDesk] = useState({})
+  const [notes, setNotes] = useState({})
   const [trials, setTrials] = useState({})
   const [paused, setPaused] = useState(false)
   const [daily, setDaily] = useState(false)
@@ -364,11 +371,24 @@ function App() {
   const [demo, setDemo] = useState(() => newTeam(true))
   const [own, setOwn] = useState(() => newTeam(false))
   const main = useRef(null)
-  const team = sample ? demo : own
+  const inputs = sample ? demo : own
   const model = example(daily)
-  const ranking = rank(team)
+  const ranking = rank(inputs)
+  const noteKey = [sample, ranking.pick?.index].join(':')
+  const team = { ...inputs, note: notes[noteKey] ?? '' }
+  const review = desk[sample] || {}
+  const batch = review.current || sampleBatch()
+  function setBatch(current) {
+    setDesk(prev => ({ ...prev, [sample]: {
+      ...prev[sample], current, [current.sample ? 'example' : 'file']: current,
+    }}))
+  }
   const plan = propose(ranking, team)
   function patch(fields) {
+    if ('note' in fields) {
+      setNotes(prev => ({ ...prev, [noteKey]: fields.note }))
+      return
+    }
     const update = sample ? setDemo : setOwn
     update((prev) => ({ ...prev, ...fields }))
   }
@@ -382,11 +402,16 @@ function App() {
   function open(next) {
     setSample(true)
     setDemo(t => ({ ...t, rows: newTeam(true, daily).rows, tie: null }))
-    go(next, duplicate)
+    if (next === 3) {
+      setDesk(prev => ({
+        ...prev,
+        true: { ...prev.true, current: { ...(prev.true?.example || sampleBatch()), index: duplicate } },
+      }))
+    }
+    go(next)
   }
-  function go(next, index = 0) {
+  function go(next) {
     if (next === 0) setSample(true)
-    if (next === 3) setBatch({...sampleBatch(), index})
     setStep(next)
     window.scrollTo(0, 0)
     requestAnimationFrame(() => main.current.querySelector('h1')?.focus({ preventScroll: true }))
@@ -441,11 +466,11 @@ function App() {
           {step === 1 && (
             <Discovery {...{ sample, team, patch, ranking, go }} switchMode={() => discovery(!sample)} />
           )}
-          {step === 2 && plan && <Pilot {...{ team, patch, plan, ranking, go }} />}
+          {step === 2 && plan && <Pilot {...{ team, patch, plan, ranking, go }} resume={!batch.sample || batch.rows.some(row => row.confirmed)} />}
           {step === 4 && plan && <Timing plan={plan} trial={trials[caseKey] || newTrial()}
             setTrial={value=>setTrials(current=>({...current,[caseKey]:value}))} back={()=>go(2)} />}
           {step === 3 && (
-            <Referrals batch={batch} setBatch={setBatch} task={plan.task} back={() => go(2)} />
+            <Referrals review={review} batch={batch} setBatch={setBatch} task={plan.task} back={() => go(2)} />
           )}
         </div>
         {step !== 4 && <Printer {...{ step, model, ranking, plan, paused, setPaused, batch }} />}

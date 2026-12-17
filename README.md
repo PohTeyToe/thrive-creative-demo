@@ -42,6 +42,6 @@ These are capacity equivalents only. Timecard says nothing about real client res
 
 ## Trying your own referral file
 
-Download **Sample CSV** from the referral pilot and replace the rows with fictional codes. Keep the header `referral_id,client_code,service_code`, one to five unquoted rows, and the file at or under 4 KB. Referral IDs are R plus three digits, client codes C plus three digits, and service codes MEAL, HOME or RIDE. Anything else is rejected or held for review. Loading a file replaces the batch.
+Download **Sample CSV** from the referral pilot and replace the rows with fictional codes. Keep the header `referral_id,client_code,service_code`, one to five unquoted rows, and the file at or under 4 KB. Referral IDs are R plus three digits, client codes C plus three digits, and service codes MEAL, HOME or RIDE. Anything else is rejected or held for review. Loading another file replaces the uploaded batch. Switching between the example and an uploaded file keeps their confirmations separate. The sample nonprofit and your team have separate workspaces. Internal notes belong to the selected task, and reloading clears the session.
 
 Built by Abdallah Safi.
