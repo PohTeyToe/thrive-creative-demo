@@ -1,6 +1,12 @@
 import React, { useRef, useState } from 'react'
 import sampleCSV from './sample-referrals.csv?raw'
-import { csvLimit, exportDrafts, readReferralFile, readReferrals, toggleDraft } from './referralData.js'
+import {
+  csvLimit,
+  exportDrafts,
+  readReferralFile,
+  readReferrals,
+  toggleDraft,
+} from './referralData.js'
 import { guide } from './rules'
 import Icon from './Icons'
 
@@ -17,7 +23,7 @@ export default function Referrals({ review, batch, setBatch, back, task }) {
   const [busy, setBusy] = useState(false)
   const { rows, sample, index, error } = batch
   const row = rows[index]
-  const pairs = row?.id ? rows.map((r,i)=>r.id===row.id?i:-1).filter(i=>i>=0) : []
+  const pairs = row?.id ? rows.map((r, i) => (r.id === row.id ? i : -1)).filter((i) => i >= 0) : []
   const data = exportDrafts(rows, sample)
   const count = rows.filter((r) => r.confirmed).length
   async function loadFile(e) {
@@ -66,7 +72,9 @@ export default function Referrals({ review, batch, setBatch, back, task }) {
             </button>
           )}
           {sample && review.file?.rows.length > 0 && (
-            <button disabled={busy} onClick={() => setBatch(review.file)}>Resume CSV</button>
+            <button disabled={busy} onClick={() => setBatch(review.file)}>
+              Resume CSV
+            </button>
           )}
         </div>
         {error ? (
@@ -91,13 +99,24 @@ export default function Referrals({ review, batch, setBatch, back, task }) {
                 </button>
               ))}
             </div>
-            {pairs.length>1 && <div className="matches">
-              <b>{row.id} appears on {pairs.length} referrals</b>
-              <span>Compare the original rows. All copies stay out of the export.</span>
-              {pairs.map(i=><button key={i} aria-pressed={index===i} onClick={()=>setBatch({...batch,index:i})}>
-                <span>#{i+1}</span> <mark>{rows[i].id}</mark> {rows[i].client||'—'} · {rows[i].code||'—'}
-              </button>)}
-            </div>}
+            {pairs.length > 1 && (
+              <div className="matches">
+                <b>
+                  {row.id} appears on {pairs.length} referrals
+                </b>
+                <span>Compare the original rows. All copies stay out of the export.</span>
+                {pairs.map((i) => (
+                  <button
+                    key={i}
+                    aria-pressed={index === i}
+                    onClick={() => setBatch({ ...batch, index: i })}
+                  >
+                    <span>#{i + 1}</span> <mark>{rows[i].id}</mark> {rows[i].client || '—'} ·{' '}
+                    {rows[i].code || '—'}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="draft-fields">
               <div>
                 <span>Referral ID</span>
@@ -124,7 +143,10 @@ export default function Referrals({ review, batch, setBatch, back, task }) {
                 className="key primary"
                 disabled={busy || !!row.issues.length}
                 onClick={() =>
-                  setBatch({ ...batch, rows: rows.map((r, i) => (i === index ? toggleDraft(r) : r)) })
+                  setBatch({
+                    ...batch,
+                    rows: rows.map((r, i) => (i === index ? toggleDraft(r) : r)),
+                  })
                 }
               >
                 {row.confirmed ? 'Undo confirmation' : 'Confirm draft'}
@@ -151,8 +173,8 @@ export default function Referrals({ review, batch, setBatch, back, task }) {
           </summary>
           <p className="aside">
             Use the sample header, unquoted fields and up to {guide.cases} rows. Maximum size is{' '}
-            {csvLimit}. IDs start with R and C respectively, followed by three digits. Use MEAL, HOME or
-            RIDE. Only confirmed drafts export. Loading a file replaces this batch.
+            {csvLimit}. IDs start with R and C respectively, followed by three digits. Use MEAL,
+            HOME or RIDE. Only confirmed drafts export. Loading a file replaces this batch.
           </p>
         </details>
       </div>

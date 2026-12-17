@@ -109,9 +109,24 @@ const fs = require('fs'),
       await staff.fill('3')
       await minutes.fill('10')
       await click('Retype referrals has approved test records')
+      await click('See pilot brief')
+      await p.locator('summary').click()
+      await p.locator('.note input').fill('Old case')
+      await click('Edit inputs')
       await staff.fill('')
       await minutes.fill('')
-      assert.equal(await btn('Retype referrals has approved test records').getAttribute('aria-pressed'), 'false')
+      assert.equal(
+        await btn('Retype referrals has approved test records').getAttribute('aria-pressed'),
+        'false',
+      )
+      await staff.fill('5')
+      await minutes.fill('25')
+      await click('Retype referrals has approved test records')
+      await click('See pilot brief')
+      await p.locator('summary').click()
+      assert.equal(await p.locator('.note input').inputValue(), '')
+      await click('Copy ticket')
+      assert(!(await p.evaluate(() => navigator.clipboard.readText())).includes('Old case'))
       console.log('ok ' + width)
     }
     await p.reload()

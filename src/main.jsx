@@ -66,8 +66,9 @@ function Finding({ model, changePeriod, openExample, open, goal, duplicate }) {
           <span>{model.workdays} days of work.</span>
         </h1>
         <p className="comparison">
-          If {guide.people} staff each lose an hour a week to admin, that’s <strong>{example(false).roles} of a full-time role</strong>.{' '}
-          An hour each workday adds up to <strong>{example(true).roles} full-time roles</strong>.
+          If {guide.people} staff each lose an hour a week to admin, that’s{' '}
+          <strong>{example(false).roles} of a full-time role</strong>. An hour each workday adds up
+          to <strong>{example(true).roles} full-time roles</strong>.
         </p>
         <Source href={guide.article + '#:~:text=For%20a%20Canadian%20nonprofit%20with'}>
           Thrive’s nonprofit guide
@@ -88,19 +89,20 @@ function Finding({ model, changePeriod, openExample, open, goal, duplicate }) {
             <Icon name="caret" size={13} />
           </summary>
           <blockquote cite={guide.article}>
-            “one hour per person per week lost to bad tooling adds up to nearly two full-time positions”
+            “one hour per person per week lost to bad tooling adds up to nearly two full-time
+            positions”
           </blockquote>
           <p>The guide’s estimate fits an hour per workday for each person.</p>
           <p>
-            The guide’s intake example equates {guide.intakeHours.toLocaleString('en-CA')} hours with
-            two-thirds of a full-time year. Assuming {week.weeks} weeks a year and {week.days} equal
-            workdays per week, that’s {fullYear.toLocaleString('en-CA')} hours a year or {week.hours} a
-            week.
+            The guide’s intake example equates {guide.intakeHours.toLocaleString('en-CA')} hours
+            with two-thirds of a full-time year. Assuming {week.weeks} weeks a year and {week.days}{' '}
+            equal workdays per week, that’s {fullYear.toLocaleString('en-CA')} hours a year or{' '}
+            {week.hours} a week.
           </p>
           <p>
             For {guide.people} staff, an hour each per week is {example(false).hours} hours, or{' '}
-            {example(false).roles} of a role. An hour each per day would be {example(true).hours} hours a
-            week, equivalent to {example(true).roles} full-time roles.
+            {example(false).roles} of a role. An hour each per day would be {example(true).hours}{' '}
+            hours a week, equivalent to {example(true).roles} full-time roles.
           </p>
           <Source href={guide.article + '#:~:text=Staff%20hours%20are%20the%20bigger%20number'}>
             Intake example
@@ -112,7 +114,7 @@ function Finding({ model, changePeriod, openExample, open, goal, duplicate }) {
             Compare tasks <Icon name="arrow" />
           </button>
         </div>
-        <Trials {...{open,goal,duplicate}} />
+        <Trials {...{ open, goal, duplicate }} />
       </div>
     </>
   )
@@ -175,7 +177,9 @@ function Discovery({ sample, team, patch, ranking, switchMode, go }) {
     const rows = team.rows.map((row, i) => {
       if (i !== index) return row
       const next = { ...row, ...fields }
-      if (!next.people.trim() && !next.minutes.trim() && !('ready' in fields)) next.ready = false
+      if (!next.people.trim() && !next.minutes.trim() && !('ready' in fields)) {
+        return { people: '', minutes: '', period: next.period, ready: false }
+      }
       return next
     })
     patch({ tie: null, rows })
@@ -194,7 +198,7 @@ function Discovery({ sample, team, patch, ranking, switchMode, go }) {
         </h1>
       </div>
       <div className="entry">
-        <p className="lead">Minutes per person. Tick tasks with approved test records.</p>
+        <p className="lead">Minutes per person. Only tasks with approved test records qualify.</p>
         <div className="time-log">
           <div aria-hidden="true" className="time-row captions">
             <span>Task</span>
@@ -214,7 +218,7 @@ function Discovery({ sample, team, patch, ranking, switchMode, go }) {
         </div>
         <p className="aside">
           {sample
-            ? 'Sample split. Untick a task to see what moves up.'
+            ? 'Fixed example. Untick a task to see what moves up.'
             : 'Count each minute once. Leave unused rows empty.'}{' '}
           {timeBasis}
         </p>
@@ -296,10 +300,13 @@ function Pilot({ ranking, plan, team, patch, go, resume }) {
         </div>
         <h1 tabIndex={-1}>{plan.task.title}.</h1>
         <p className="lead">{plan.task.flow}</p>
-        <button className="try-referrals" onClick={() => go(4)}>Test the {plan.percent}% goal <Icon name="arrow" size={17} /></button>
+        <button className="try-referrals" onClick={() => go(4)}>
+          Test the {plan.percent}% goal <Icon name="arrow" size={17} />
+        </button>
         {plan.task.referrals && (
           <button className="try-referrals" onClick={() => go(3)}>
-            {resume ? 'Resume intake review' : `Try ${guide.cases} sample referrals`} <Icon name="arrow" size={17} />
+            {resume ? 'Resume intake review' : `Try ${guide.cases} sample referrals`}{' '}
+            <Icon name="arrow" size={17} />
           </button>
         )}
       </div>
@@ -363,8 +370,6 @@ function Pilot({ ranking, plan, team, patch, go, resume }) {
 function App() {
   const [step, setStep] = useState(0)
   const [desk, setDesk] = useState({})
-  const [notes, setNotes] = useState({})
-  const [trials, setTrials] = useState({})
   const [paused, setPaused] = useState(false)
   const [daily, setDaily] = useState(false)
   const [sample, setSample] = useState(true)
@@ -374,38 +379,52 @@ function App() {
   const inputs = sample ? demo : own
   const model = example(daily)
   const ranking = rank(inputs)
-  const noteKey = [sample, ranking.pick?.index].join(':')
-  const team = { ...inputs, note: notes[noteKey] ?? '' }
+  const selected = inputs.rows[ranking.pick?.index]
+  const team = { ...inputs, note: selected?.note ?? '' }
   const review = desk[sample] || {}
   const batch = review.current || sampleBatch()
   function setBatch(current) {
-    setDesk(prev => ({ ...prev, [sample]: {
-      ...prev[sample], current, [current.sample ? 'example' : 'file']: current,
-    }}))
+    setDesk((prev) => ({
+      ...prev,
+      [sample]: {
+        ...prev[sample],
+        current,
+        [current.sample ? 'example' : 'file']: current,
+      },
+    }))
   }
   const plan = propose(ranking, team)
   function patch(fields) {
-    if ('note' in fields) {
-      setNotes(prev => ({ ...prev, [noteKey]: fields.note }))
-      return
-    }
     const update = sample ? setDemo : setOwn
-    update((prev) => ({ ...prev, ...fields }))
+    if ('note' in fields || 'trial' in fields) {
+      update((prev) => ({
+        ...prev,
+        rows: prev.rows.map((row, i) => (i === ranking.pick.index ? { ...row, ...fields } : row)),
+      }))
+    } else {
+      update((prev) => ({ ...prev, ...fields }))
+    }
   }
   function changePeriod(value) {
     setDaily(value)
     setDemo((t) => ({ ...t, rows: t.rows.map((r) => ({ ...r, period: value ? 'day' : 'week' })) }))
   }
-  const caseKey = plan && JSON.stringify([sample, plan.task.name, plan.seconds])
   const sampleRows = sampleBatch().rows
-  const duplicate = sampleRows.findIndex(row => row.issues.includes('Duplicate referral ID'))
+  const duplicate = sampleRows.findIndex((row) => row.issues.includes('Duplicate referral ID'))
   function open(next) {
     setSample(true)
-    setDemo(t => ({ ...t, rows: newTeam(true, daily).rows, tie: null }))
+    setDemo((t) => ({
+      ...t,
+      rows: t.rows.map((row, i) => (i === 0 ? { ...row, ready: true } : row)),
+      tie: null,
+    }))
     if (next === 3) {
-      setDesk(prev => ({
+      setDesk((prev) => ({
         ...prev,
-        true: { ...prev.true, current: { ...(prev.true?.example || sampleBatch()), index: duplicate } },
+        true: {
+          ...prev.true,
+          current: { ...(prev.true?.example || sampleBatch()), index: duplicate },
+        },
       }))
     }
     go(next)
@@ -455,22 +474,53 @@ function App() {
             Your team
           </button>
           <Icon name="next" size={15} />
-          <button aria-current={step === 2 ? 'step' : undefined} disabled={!plan} onClick={() => go(2)}>
+          <button
+            aria-current={step === 2 ? 'step' : undefined}
+            disabled={!plan}
+            onClick={() => go(2)}
+          >
             Pilot brief
           </button>
         </nav>
       </header>
       <main ref={main}>
         <div className="content" key={step}>
-          {step === 0 && <Finding {...{ model, changePeriod, open }} goal={demo.target} duplicate={sampleRows[duplicate].id} openExample={() => discovery(true)} />}
-          {step === 1 && (
-            <Discovery {...{ sample, team, patch, ranking, go }} switchMode={() => discovery(!sample)} />
+          {step === 0 && (
+            <Finding
+              {...{ model, changePeriod, open }}
+              goal={demo.target}
+              duplicate={sampleRows[duplicate].id}
+              openExample={() => discovery(true)}
+            />
           )}
-          {step === 2 && plan && <Pilot {...{ team, patch, plan, ranking, go }} resume={!batch.sample || batch.rows.some(row => row.confirmed)} />}
-          {step === 4 && plan && <Timing plan={plan} trial={trials[caseKey] || newTrial()}
-            setTrial={value=>setTrials(current=>({...current,[caseKey]:value}))} back={()=>go(2)} />}
+          {step === 1 && (
+            <Discovery
+              {...{ sample, team, patch, ranking, go }}
+              switchMode={() => discovery(!sample)}
+            />
+          )}
+          {step === 2 && plan && (
+            <Pilot
+              {...{ team, patch, plan, ranking, go }}
+              resume={!batch.sample || batch.rows.some((row) => row.confirmed)}
+            />
+          )}
+          {step === 4 && plan && (
+            <Timing
+              plan={plan}
+              trial={selected.trial || newTrial()}
+              setTrial={(trial) => patch({ trial })}
+              back={() => go(2)}
+            />
+          )}
           {step === 3 && (
-            <Referrals review={review} batch={batch} setBatch={setBatch} task={plan.task} back={() => go(2)} />
+            <Referrals
+              review={review}
+              batch={batch}
+              setBatch={setBatch}
+              task={plan.task}
+              back={() => go(2)}
+            />
           )}
         </div>
         {step !== 4 && <Printer {...{ step, model, ranking, plan, paused, setPaused, batch }} />}
@@ -478,7 +528,9 @@ function App() {
       <footer>
         <Source href="https://abdallah-safi.vercel.app">Abdallah Safi</Source>
         {step === 1 && (
-          <Source href="https://www.thrivecreative.ltd/non-profits/">Thrive’s nonprofit work</Source>
+          <Source href="https://www.thrivecreative.ltd/non-profits/">
+            Thrive’s nonprofit work
+          </Source>
         )}
         {step === 2 && (
           <>

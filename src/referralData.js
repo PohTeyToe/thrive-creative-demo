@@ -21,7 +21,8 @@ export function readReferrals(csv) {
     .replace(/\r\n/g, '\n')
     .replace(/\n$/, '')
     .split('\n')
-  if (columns !== header || !lines.length || lines.length > guide.cases) {
+  if (columns !== header) throw new Error('Expected CSV header: ' + header)
+  if (!lines.length || lines.length > guide.cases) {
     throw new Error('Use the template with 1 to ' + guide.cases + ' referrals.')
   }
   const ids = new Set()
